@@ -1,30 +1,22 @@
 package com.acme.hello.platform.generic.interfaces.rest.assemblers;
 
 import com.acme.hello.platform.generic.domain.model.entity.Developer;
-import com.acme.hello.platform.generic.interfaces.rest.resources.GreetDeveloperRequest;
+import com.acme.hello.platform.generic.interfaces.rest.resources.GreetDeveloperResponse;
 import org.apache.commons.lang3.ObjectUtils;
-import org.apache.commons.lang3.StringUtils;
-
-/**
- * Assembler class to convert a {@link GreetDeveloperRequest} into a {@link Developer} entity.
- * @version 1.0.0
- */
 
 public class GreetDeveloperAssembler {
-    /**
-     * Converts a {@link GreetDeveloperRequest} into a {@link Developer} entity.
-     * @param request the request object containing the developer's information
-     * @return a {@link Developer} entity with the information from the request, or null if the request is invalid
-     */
-    public static Developer toEntityFromRequest(GreetDeveloperRequest request) {
-        if (ObjectUtils.isEmpty(request) || StringUtils.isAnyBlank(request.firstName(), request.firstName()))
-            return null;
+    public static GreetDeveloperResponse toResourceFromEntity(Developer entity) {
+        if (isDeveloperNullorEmptyNamed(entity))
+            return new GreetDeveloperResponse("Welcome anonymous developer!");
+        return new GreetDeveloperResponse(entity.getId(), entity.getFullName(),
+                "Congrats "+entity.getFullName()+ "!You are a Spring Boot Developer");
 
-        return Developer.builder()
-                .firstName(request.firstName())
-                .lastName(request.lastName())
-                .build();
     }
 
+    private static boolean isDeveloperNullorEmptyNamed(Developer developer){
+        return ObjectUtils.isEmpty(developer) ||
+                developer.isAnyNameEmpty()||
+                developer.isAnyNameBlank();
 
+    }
 }
